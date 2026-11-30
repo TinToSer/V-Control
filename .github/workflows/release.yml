@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build release binaries
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install V
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/vlang/v/releases/latest/download/v_windows.zip -OutFile v.zip
+          Expand-Archive v.zip -DestinationPath C:\
+          echo "C:\v" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Build Probe (production)
+        run: v -prod -o Compiled/Probe.exe probe.v
+
+      - name: Build Master (production)
+        run: v -prod -o Compiled/Master.exe master.v
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $dir = "v-control-$tag-windows-x64"
+          New-Item -ItemType Directory $dir
+          Copy-Item Compiled/Master.exe $dir/
+          Copy-Item Compiled/Probe.exe  $dir/
+          Copy-Item README.md           $dir/
+          Compress-Archive -Path $dir -DestinationPath "$dir.zip"
+          echo "ARCHIVE=$dir.zip" >> $env:GITHUB_ENV
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ARCHIVE }}
+          generate_release_notes: true
+          body: |
+            ## V-Control ${{ github.ref_name }}
+
+            ### Download
+            | File | Description |
+            |------|-------------|
+            | `Master.exe` | Management server + web UI (run as admin) |
+            | `Probe.exe`  | Agent deployed to managed Windows systems  |
+
+            ### Quick Start
+            1. Run `Master.exe` → open `http://localhost:14710`
+            2. Deploy `Probe.exe` to managed machines
+            3. Enter the subnet broadcast address and send commands
+
+            > ⚠️ **Authorized use only** — see README for legal disclaimer.

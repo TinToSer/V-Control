@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V-Control — Lightweight Windows Remote Administration</title>
+<meta name="description" content="V-Control is a fast, lightweight remote administration tool for Windows built with the V programming language. UDP-based, zero-dependency, single-binary deployment.">
+<meta property="og:title" content="V-Control — Windows Remote Administration">
+<meta property="og:description" content="Lightweight IT remote-management tool written in V-Lang. Single binary, UDP broadcast, zero dependencies.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090b;--surface:#111117;--surface2:#18181f;--border:#27272a;--accent:#6366f1;--accent2:#a855f7;--green:#22c55e;--yellow:#eab308;--red:#ef4444;--text:#fafafa;--muted:#71717a;--font:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(9,9,11,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:60px;gap:24px}
+.nav-brand{font-size:1rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:20px;margin-left:auto;font-size:.85rem}
+.nav-links a{color:var(--muted);transition:color .15s}.nav-links a:hover{color:var(--text);text-decoration:none}
+.nav-cta{background:var(--accent);color:#fff;padding:7px 16px;border-radius:8px;font-size:.85rem;font-weight:600}.nav-cta:hover{filter:brightness(1.15);text-decoration:none}
+
+/* HERO */
+.hero{text-align:center;padding:90px 24px 70px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0,rgba(99,102,241,.18) 0,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);border-radius:20px;padding:4px 14px;font-size:.75rem;color:var(--accent);font-weight:600;margin-bottom:24px}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:20px;max-width:800px;margin-inline:auto}
+.hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.05rem;color:var(--muted);max-width:560px;margin:0 auto 36px}
+.hero-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-hero{padding:12px 28px;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .15s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{filter:brightness(1.15);text-decoration:none}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:var(--accent);text-decoration:none}
+
+/* TERMINAL PREVIEW */
+.terminal{max-width:700px;margin:60px auto 0;background:#0d0d14;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.term-bar{background:var(--surface2);padding:10px 16px;display:flex;gap:7px;align-items:center;border-bottom:1px solid var(--border)}
+.dot{width:12px;height:12px;border-radius:50%}
+.term-body{padding:20px 22px;font-family:var(--mono);font-size:.82rem;line-height:1.9;color:#a3e635}
+.term-body .dim{color:var(--muted)}.term-body .accent{color:var(--accent)}.term-body .yellow{color:var(--yellow)}
+
+/* FEATURES */
+section{padding:80px 24px;max-width:1100px;margin:0 auto}
+.section-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:12px;text-align:center}
+.section-title{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;text-align:center;margin-bottom:12px;letter-spacing:-.02em}
+.section-sub{color:var(--muted);text-align:center;max-width:520px;margin:0 auto 50px}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.feat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;transition:border .2s}
+.feat:hover{border-color:rgba(99,102,241,.4)}
+.feat-icon{font-size:1.6rem;margin-bottom:12px}
+.feat h3{font-size:.95rem;font-weight:700;margin-bottom:7px}
+.feat p{font-size:.85rem;color:var(--muted);line-height:1.6}
+
+/* ARCHITECTURE */
+.arch-wrap{display:flex;justify-content:center;margin-top:40px}
+.arch{display:flex;gap:0;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px}
+.arch-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 28px;text-align:center;min-width:140px}
+.arch-box .title{font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px}
+.arch-box .name{font-size:1.1rem;font-weight:700}
+.arch-box .port{font-size:.72rem;font-family:var(--mono);color:var(--accent);margin-top:4px}
+.arch-arrow{font-size:1.4rem;color:var(--muted)}
+
+/* QUICKSTART */
+.steps{display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+.step{display:flex;gap:16px;align-items:flex-start}
+.step-num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0;margin-top:3px}
+.step-body h4{font-size:.9rem;font-weight:600;margin-bottom:4px}
+.step-body p{font-size:.84rem;color:var(--muted)}
+code{font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:1px 7px;font-size:.8rem;color:var(--green)}
+.codeblock{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;font-family:var(--mono);font-size:.82rem;color:var(--green);line-height:1.8;margin-top:8px}
+
+/* COMMANDS TABLE */
+.cmd-table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:20px}
+.cmd-table th{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;padding:8px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.cmd-table td{padding:9px 14px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.82rem}
+.cmd-table tr:last-child td{border:none}
+.cmd-table td:first-child{color:var(--accent);font-weight:500}
+.cmd-table td:last-child{color:var(--muted);font-family:var(--font)}
+
+/* SECURITY NOTICE */
+.notice{background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.25);border-radius:12px;padding:20px 24px;margin-top:30px}
+.notice h4{color:var(--yellow);font-size:.9rem;margin-bottom:8px}
+.notice p{font-size:.84rem;color:var(--muted);line-height:1.7}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:30px 24px;text-align:center;color:var(--muted);font-size:.82rem}
+footer a{color:var(--accent)}
+
+/* responsive */
+@media(max-width:600px){.nav-links{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">V-Control</span>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#quickstart">Quick Start</a>
+    <a href="#commands">Commands</a>
+    <a href="#security">Security</a>
+  </div>
+  <a class="nav-cta" href="https://github.com/TinToSer/V-Control/releases/latest">↓ Download</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">⚡ Built with V-Lang</div>
+  <h1>Remote Windows Administration<br><span>Without the Overhead</span></h1>
+  <p>V-Control is a single-binary, zero-dependency remote management tool for Windows. Broadcast commands to your entire LAN from a slick web UI in seconds.</p>
+  <div class="hero-buttons">
+    <a class="btn-hero btn-primary" href="https://github.com/TinToSer/V-Control/releases/latest">↓ Download Latest</a>
+    <a class="btn-hero btn-outline" href="https://github.com/TinToSer/V-Control">View Source</a>
+  </div>
+
+  <div class="terminal">
+    <div class="term-bar">
+      <div class="dot" style="background:#ef4444"></div>
+      <div class="dot" style="background:#eab308"></div>
+      <div class="dot" style="background:#22c55e"></div>
+      <span style="margin-left:auto;font-size:.72rem;color:var(--muted)">Master.exe</span>
+    </div>
+    <div class="term-body">
+      <span class="dim">[master]</span> V-Control Master v0.3.0 starting<br>
+      <span class="dim">[master]</span> Web UI → <span class="accent">http://localhost:14710</span><br>
+      <span class="dim">[master]</span> → <span class="yellow">192.168.1.255</span> CMD: <span class="accent">ipconfig /all</span><br>
+      <span class="dim">[master]</span> ← <span class="yellow">192.168.1.42</span> (3842 bytes)<br>
+      <span class="dim">[master]</span> ← <span class="yellow">192.168.1.55</span> (3819 bytes)<br>
+      <span class="dim">[master]</span> ← <span class="yellow">192.168.1.71</span> (3851 bytes)<br>
+      <span class="dim">[master]</span> → <span class="yellow">192.168.1.255</span> CMD: <span class="accent">tasklist</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">Why V-Control</div>
+  <h2 class="section-title">Everything you need. Nothing you don't.</h2>
+  <p class="section-sub">Purpose-built for IT administrators who value speed and simplicity over bloat.</p>
+  <div class="features-grid">
+    <div class="feat"><div class="feat-icon">⚡</div><h3>Single Binary</h3><p>No runtime, no installer, no dependencies. Drop Master.exe on your workstation and go.</p></div>
+    <div class="feat"><div class="feat-icon">📡</div><h3>UDP Broadcast</h3><p>Reach every machine in your subnet simultaneously with one command. No agent inventory needed.</p></div>
+    <div class="feat"><div class="feat-icon">🌐</div><h3>Web UI</h3><p>Dark-mode dashboard with live response table, command history, and one-click VNC launch.</p></div>
+    <div class="feat"><div class="feat-icon">🪶</div><h3>Lightweight Probe</h3><p>Probe.exe is under 500 KB. Minimal CPU and memory footprint on managed systems.</p></div>
+    <div class="feat"><div class="feat-icon">🛠</div><h3>Built-in Commands</h3><p>15+ pre-configured aliases for the most common IT tasks — plus run any custom command.</p></div>
+    <div class="feat"><div class="feat-icon">📋</div><h3>Command History</h3><p>In-memory audit trail of every command sent, with timestamp and target IP.</p></div>
+    <div class="feat"><div class="feat-icon">🏗</div><h3>Written in V</h3><p>V-lang compiles to tiny, fast native binaries. Easy to read, audit, and fork.</p></div>
+    <div class="feat"><div class="feat-icon">🔄</div><h3>CI/CD Pipeline</h3><p>GitHub Actions automatically builds and publishes Windows x64 binaries on every release tag.</p></div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section>
+  <div class="section-label">Architecture</div>
+  <h2 class="section-title">Two components. One protocol.</h2>
+  <p class="section-sub">Master runs on your workstation. Probe runs on every managed system. UDP does the rest.</p>
+  <div class="arch-wrap">
+    <div class="arch">
+      <div class="arch-box">
+        <div class="title">Your Browser</div>
+        <div class="name">Web UI</div>
+        <div class="port">HTTP :14710</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box" style="border-color:rgba(99,102,241,.5)">
+        <div class="title">Management Server</div>
+        <div class="name">Master.exe</div>
+        <div class="port">UDP :40301</div>
+      </div>
+      <div class="arch-arrow">⇄ UDP broadcast</div>
+      <div class="arch-box">
+        <div class="title">Managed Systems ×N</div>
+        <div class="name">Probe.exe</div>
+        <div class="port">UDP :40302</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section id="quickstart">
+  <div class="section-label">Quick Start</div>
+  <h2 class="section-title">Running in 3 minutes</h2>
+  <p class="section-sub">From download to managing your first machine.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Download the latest release</h4>
+        <p>Grab <strong>Master.exe</strong> and <strong>Probe.exe</strong> from the <a href="https://github.com/TinToSer/V-Control/releases/latest">Releases page</a>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Open firewall ports on the Master machine</h4>
+        <div class="codeblock">New-NetFirewallRule -DisplayName "V-Control Master UDP" -Direction Inbound -Protocol UDP -LocalPort 40301 -Action Allow<br>New-NetFirewallRule -DisplayName "V-Control Master Web" -Direction Inbound -Protocol TCP -LocalPort 14710 -Action Allow</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Start the Master server</h4>
+        <p>Run <code>Master.exe</code> as Administrator. Open <a href="http://localhost:14710">http://localhost:14710</a>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Deploy Probe to managed systems</h4>
+        <p>Copy <code>Probe.exe</code> to each target machine and run as Administrator (or deploy via GPO / SCCM).</p>
+        <div class="codeblock">New-NetFirewallRule -DisplayName "V-Control Probe" -Direction Inbound -Protocol UDP -LocalPort 40302 -Action Allow</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h4>Send your first command</h4>
+        <p>In the web UI, enter your subnet broadcast address (e.g. <code>192.168.1.255</code>), choose <strong>hostname</strong>, and click <strong>Execute</strong>. All online Probes respond within seconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section id="commands">
+  <div class="section-label">Built-in Commands</div>
+  <h2 class="section-title">Common tasks, one click</h2>
+  <p class="section-sub">Aliases expand to the full Windows command on the Probe side.</p>
+  <table class="cmd-table">
+    <thead><tr><th>Alias</th><th>Expands to</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>hostname</td><td>hostname</td><td>Display computer name</td></tr>
+      <tr><td>macaddress</td><td>getmac</td><td>Show MAC addresses</td></tr>
+      <tr><td>tasklist</td><td>tasklist</td><td>List running processes</td></tr>
+      <tr><td>netstat</td><td>netstat -an</td><td>Show all network connections</td></tr>
+      <tr><td>ipconfig</td><td>ipconfig /all</td><td>Full network configuration</td></tr>
+      <tr><td>systeminfo</td><td>systeminfo</td><td>Detailed system information</td></tr>
+      <tr><td>diskspace</td><td>wmic logicaldisk get …</td><td>Free/total disk space per drive</td></tr>
+      <tr><td>whoami</td><td>whoami</td><td>Current user and privileges</td></tr>
+      <tr><td>uptime</td><td>net statistics workstation</td><td>System uptime</td></tr>
+      <tr><td>users</td><td>net user</td><td>Local user accounts</td></tr>
+      <tr><td>services</td><td>sc query …</td><td>Running services</td></tr>
+      <tr><td>reboot</td><td>shutdown /r /f /t 0</td><td>Immediate restart</td></tr>
+      <tr><td>shutdown</td><td>shutdown /s /f /t 0</td><td>Immediate shutdown</td></tr>
+      <tr><td>wpe-reboot</td><td>wpeutil reboot</td><td>Reboot in WinPE environment</td></tr>
+      <tr><td>wpe-shutdown</td><td>wpeutil shutdown</td><td>Shutdown in WinPE environment</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:.82rem;color:var(--muted);margin-top:16px">Any other text is passed through directly as a raw Windows command — full flexibility.</p>
+</section>
+
+<!-- SECURITY -->
+<section id="security">
+  <div class="section-label">Security</div>
+  <h2 class="section-title">Know the limitations</h2>
+  <p class="section-sub">V-Control is built for trusted management networks, not Internet exposure.</p>
+  <div class="notice">
+    <h4>⚠️ Current limitations</h4>
+    <p>
+      Communication uses <strong>XOR encryption with a random 1-byte key</strong> — lightweight but not cryptographically strong. There is <strong>no authentication</strong> on the web interface or on the Probe agent. Anyone who can reach the Master's web port or the Probe's UDP port can send commands.<br><br>
+      <strong>Best practices:</strong> deploy only on isolated management VLANs, restrict Master port 14710 with host-based firewall rules, and run behind a reverse proxy with authentication in production environments.
+    </p>
+  </div>
+</section>
+
+<!-- BUILD FROM SOURCE -->
+<section>
+  <div class="section-label">Build from Source</div>
+  <h2 class="section-title">Compile it yourself</h2>
+  <p class="section-sub">V compiles in seconds.</p>
+  <div class="codeblock">
+    git clone https://github.com/TinToSer/V-Control.git<br>
+    cd V-Control<br>
+    <br>
+    <span style="color:var(--muted)"># Install V: https://vlang.io/</span><br>
+    v -prod -o Compiled/Master.exe master.v<br>
+    v -prod -o Compiled/Probe.exe  probe.v
+  </div>
+</section>
+
+<footer>
+  <p>V-Control is open source under the <a href="https://github.com/TinToSer/V-Control/blob/main/LICENSE">MIT License</a>. Use responsibly and only on systems you are authorized to manage.</p>
+  <p style="margin-top:8px"><a href="https://github.com/TinToSer/V-Control">GitHub</a> · <a href="https://github.com/TinToSer/V-Control/releases">Releases</a> · <a href="https://github.com/TinToSer/V-Control/issues">Issues</a></p>
+  <p style="margin-top:12px;color:#3f3f46;font-size:.75rem">Built with ❤️ and <a href="https://vlang.io" style="color:#3f3f46">V-Lang</a></p>
+</footer>
+
+</body>
+</html>
